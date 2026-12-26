@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><h1>Twiggy <span>Genie</span></h1><div id="who"></div></header>
+
+<section id="auth">
+  <form id="authForm">
+    <h2>Sign up or log in</h2>
+    <label>Email <input name="email" type="email" required></label>
+    <label>Password (8+ characters) <input name="password" type="password" minlength="8" required></label>
+    <fieldset id="profileFields">
+      <legend>Profile (for sign up)</legend>
+      <label>Name <input name="name"></label>
+      <label>Address <input name="address"></label>
+      <label>City <select name="city"></select></label>
+      <label>Diet <select name="diet"><option value="nonveg">Non-veg</option><option value="veg">Veg</option>
+        <option value="eggetarian">Eggetarian</option><option value="jain">Jain</option></select></label>
+      <label>Allergens (comma separated) <input name="allergens" placeholder="peanuts, dairy"></label>
+      <label>Default budget (₹) <input name="budget" type="number" value="500" min="0"></label>
+    </fieldset>
+    <div class="row"><button name="action" value="signup">Sign up</button>
+      <button name="action" value="login" class="ghost" formnovalidate>Log in</button></div>
+    <p id="authError" class="error"></p>
+  </form>
+</section>
+
+<main id="app" hidden>
+  <section id="chat">
+    <div id="log" aria-live="polite"></div>
+    <form id="chatForm">
+      <button type="button" id="mic" class="ghost" title="Speak">🎤</button>
+      <input id="text" placeholder="Something spicy under ₹300 in 30 minutes, no peanuts" autocomplete="off">
+      <button>Send</button>
+    </form>
+  </section>
+  <aside>
+    <h2>Your cart</h2><div id="cart">Empty</div>
+    <label class="inline"><input type="checkbox" id="speak"> Read replies aloud</label>
+    <div class="row"><button id="reset" class="ghost">New chat</button><button id="logout" class="ghost">Log out</button></div>
+  </aside>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

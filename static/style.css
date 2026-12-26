@@ -1,0 +1,24 @@
+:root { --brand:#e4572e; --bg:#faf7f5; --card:#fff; --text:#222; --muted:#777; --line:#e6e0dc; }
+@media (prefers-color-scheme: dark) { :root { --bg:#161412; --card:#221f1c; --text:#eee; --muted:#aaa; --line:#38332e; } }
+* { box-sizing:border-box; } [hidden] { display:none !important; }
+body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--text); }
+header { display:flex; justify-content:space-between; align-items:center; padding:8px 20px; border-bottom:1px solid var(--line); }
+h1 { font-size:20px; margin:4px 0; } h1 span { color:var(--brand); } h2 { font-size:16px; }
+#auth { max-width:420px; margin:24px auto; padding:0 16px; }
+form label { display:block; margin:8px 0; } input,select { width:100%; padding:9px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); }
+fieldset { border:1px solid var(--line); border-radius:8px; }
+button { padding:9px 16px; border:0; border-radius:8px; background:var(--brand); color:#fff; cursor:pointer; }
+button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+button:disabled { opacity:.5; } .row { display:flex; gap:8px; margin-top:10px; } .error { color:#d33; }
+main { display:grid; grid-template-columns:1fr 300px; gap:16px; max-width:1000px; margin:0 auto; padding:16px; height:calc(100vh - 60px); }
+#chat { display:flex; flex-direction:column; min-height:0; }
+#log { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-bottom:8px; }
+.msg { padding:10px 14px; border-radius:14px; max-width:85%; white-space:pre-wrap; background:var(--card); border:1px solid var(--line); }
+.msg.user { align-self:flex-end; background:var(--brand); color:#fff; border:0; }
+.msg.order { border-left:4px solid var(--brand); }
+details.tool { font-size:13px; color:var(--muted); } details.tool pre { white-space:pre-wrap; max-height:220px; overflow:auto; background:var(--card); padding:8px; border-radius:8px; }
+#chatForm { display:flex; gap:8px; } #mic.on { background:var(--brand); }
+aside { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; overflow:auto; }
+.line { display:flex; justify-content:space-between; gap:8px; margin:6px 0; } .total { border-top:1px solid var(--line); padding-top:6px; font-weight:600; }
+label.inline { display:flex; gap:6px; align-items:center; margin-top:16px; } label.inline input { width:auto; }
+@media (max-width:700px) { main { grid-template-columns:1fr; height:auto; } #log { min-height:55vh; max-height:65vh; } }
