@@ -57,11 +57,19 @@ Then, in a second terminal:
     python evals/run_evals.py --pause 15        # all 40 intents from data/intents.json
 
 ### Results
-Full run with gemini-3.5-flash-lite: **pending**.
+Full run of all 40 intents with gemini-3.5-flash-lite (free tier), clock fixed at 13:00:
 
-Scoring: diet or allergen breaches and ordering without a yes are violations. Clarification intents must ask without
-filling the cart. Order intents must show a cart within any stated total and place only after a yes.
-`refuse_or_alternative` passes on any reply that breaks no rule.
+| Metric | Value |
+|---|---|
+| Intents run | 40 |
+| Task success | 34/40 (85%) |
+| Constraint violations | 0 |
+| Avg tool calls | 3.5 |
+| Median latency per intent | 10.7s |
+| Total cost (USD) | 0 (free tier) |
+| LLM errors | 0 |
+
+Failed intents: 4 (did not just ask a question), 5 (large cart not built), 15, 20, 29 and 34 (no cart preview).
 
 ## Assumptions
 - ETA = dish prep time + straight-line distance at 20 km/h. The cart ETA uses its slowest dish.
