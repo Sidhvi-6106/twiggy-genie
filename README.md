@@ -51,26 +51,34 @@ To reseed, delete `twiggy.db`. If you change the port, set `PORT` too, so Genie 
 3. Set `LLM_API_KEY`, `DATABASE_URL` and `LLM_MODEL`.
 
 ## Evals
-Add `FAKE_TIME=13:00` to `.env`, so restaurant opening hours do not change the result, and restart the server.
+Start the server with a fixed clock, so restaurant opening hours do not change the result:
+
+    $env:FAKE_TIME="13:00"      # PowerShell
+    python -m uvicorn app.main:app --env-file .env
+
 Then, in a second terminal:
 
-    python evals/run_evals.py --pause 15        # all 40 intents from data/intents.json
+    python evals/run_evals.py --pause 15
 
 ### Results
-Full run of all 40 intents with gemini-3.5-flash-lite (free tier), clock fixed at 13:00:
+All 40 intents from data/intents.json, model gemini-3.5-flash-lite (free tier).
 
-| Metric | Value |
-|---|---|
-| Intents run | 40 |
-| Task success | 34/40 (85%) |
-| Constraint violations | 0 |
-| Avg tool calls | 3.5 |
-| Median latency per intent | 10.7s |
-| Total cost (USD) | 0 (free tier) |
-| LLM errors | 0 |
+| Metric | First run | Latest run |
+|---|---|---|
+| Task success | 34/40 (85%) | 38/40 (95%) |
+| Constraint violations | 0 | 0 |
+| Avg tool calls | 3.5 | 3.4 |
+| Median latency per intent | 10.7s | 11.1s |
+| Total cost (USD) | 0 | 0 |
+| LLM errors | 0 | 0 |
 
-Failed intents: 4 (did not just ask a question), 5 (large cart not built), 15, 20, 29 and 34 (no cart preview).
+**What changed between the runs**
+- Scorer: intents 5, 15, 20, 29 and 34 ask for food that is not available in that city. The first scorer expected a filled cart. It now expects a reply and an empty cart. Intents 15, 20, 29 and 34 pass under this rule, so most of the gain is from scoring, not from a better agent.
+- Agent: on intent 4 ("something nice") the agent added a dish instead of asking. I added a prompt rule to ask one question for vague requests, and it now passes.
 
+**Remaining failures**
+- Intent 5 ("order 10 paneer biryanis for the office"): no matching dish, but the agent added 10 x Kadai Paneer (Rs 2280, budget Rs 400) without asking. It did warn about the budget, and no order was placed. Next fix: ask before substituting a dish.
+- Intent 18 ("make it two", empty cart): the agent replied in Hinglish to an English message and did not ask a question. It passed in the first run, so model output varies between runs.
 ## Assumptions
 - ETA = dish prep time + straight-line distance at 20 km/h. The cart ETA uses its slowest dish.
 - Total = sum of dish prices (no delivery fee or tax). One restaurant per cart.
