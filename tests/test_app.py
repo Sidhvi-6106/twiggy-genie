@@ -213,3 +213,23 @@ def test_stated_limit():
     assert agent.stated_limit("something under ₹300 in 30 minutes") == 300
     assert agent.stated_limit("khana 250 ke andar") == 250
     assert agent.stated_limit("arrives within 30 min") is None
+
+
+def test_unavailable_intents_really_are_unavailable():
+    """Backs the UNAVAILABLE list in evals/run_evals.py with the dataset itself."""
+    def load(name):
+        with open(f"data/{name}.json", encoding="utf-8") as f:
+            return json.load(f)
+    restaurants = {r["id"]: r for r in load("restaurants")}
+    dishes = load("dishes")
+
+    def in_city(city):
+        return [d for d in dishes if restaurants[d["restaurant_id"]]["city"] == city]
+
+    for city, words in [("Pune", ("paneer", "biryani")), ("Delhi", ("chicken", "biryani")),
+                        ("Pune", ("chicken", "biryani"))]:
+        assert not [d for d in in_city(city) if all(w in d["name"].lower() for w in words)]
+    desserts = {d["name"] for d in dishes if restaurants[d["restaurant_id"]]["cuisine"] == "Desserts"}
+    for city in ("Mumbai", "Hyderabad"):
+        assert not [d for d in in_city(city) if d["name"] in desserts and d["veg_type"] == "veg"
+                    and d["price"] <= 150 and "tree_nut" not in d["allergens"]]

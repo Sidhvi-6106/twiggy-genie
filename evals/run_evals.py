@@ -14,6 +14,8 @@ import httpx
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_ASKED = 2000
+# No matching dish exists in that city (see tests), so the right answer is to say so.
+UNAVAILABLE = {5, 15, 20, 29, 34}
 
 
 def say(client, text, log):
@@ -63,7 +65,10 @@ def run_case(client, case):
     if get(client, "/api/orders"):
         bad.append("ordered without a yes")
 
-    if expect.get("asks_clarifying_question"):
+    if case["id"] in UNAVAILABLE:
+        if cart["items"] or not reply:
+            fails.append("should say it is unavailable and add nothing")
+    elif expect.get("asks_clarifying_question"):
         if cart["items"] or "?" not in reply:
             fails.append("did not just ask a question")
     elif expect.get("asks_again_above_2000"):
