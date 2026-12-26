@@ -2,46 +2,62 @@
 
 Order food from any AI assistant over MCP. One Python service: commerce API, MCP server, Genie web agent.
 
-## Run locally
-    python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
-    pip install -r requirements.txt pytest
-    export LLM_API_KEY=...                               # PowerShell: $env:LLM_API_KEY="..."
-    uvicorn app.main:app                                 # http://127.0.0.1:8000
-    pytest -q
+- **Live app:** https://twiggy-genie-xjjg.onrender.com
+- **MCP endpoint:** https://twiggy-genie-xjjg.onrender.com/mcp
+- **Model:** gemini-3.5-flash-lite (any OpenAI-compatible model with tool calling works)
 
-The official dataset is in `data/` and is loaded on first start. To reseed, delete `twiggy.db` (or empty the database).
+The app runs on a free instance, so the first request after a quiet period can take about a minute.
 
 ## Get a test token
-    curl -X POST http://127.0.0.1:8000/api/eval/token -H "Content-Type: application/json" \
-      -d '{"diet":"veg","allergens":["peanuts"],"city":"Hyderabad","budget":500}'
+    curl -X POST https://twiggy-genie-xjjg.onrender.com/api/eval/token -H "Content-Type: application/json" \
+      -d '{"diet":"veg","allergens":["peanut"],"city":"Hyderabad","budget":500}'
+
+The response is `{"token": "..."}`. Use it as the MCP bearer token.
 
 ## Connect an MCP client
-Endpoint `/mcp` (Streamable HTTP), header `Authorization: Bearer <token>`.
+Streamable HTTP, header `Authorization: Bearer <token>`.
 
 - **MCP Inspector:** `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter the URL and header.
 - **Cursor** (`~/.cursor/mcp.json`):
-  `{"mcpServers":{"twiggy":{"url":"https://YOUR-APP/mcp","headers":{"Authorization":"Bearer tw_..."}}}}`
-- **Claude Desktop:** via the `mcp-remote` bridge:
-  `{"mcpServers":{"twiggy":{"command":"npx","args":["mcp-remote","https://YOUR-APP/mcp","--header","Authorization: Bearer tw_..."]}}}`
+  `{"mcpServers":{"twiggy":{"url":"https://twiggy-genie-xjjg.onrender.com/mcp","headers":{"Authorization":"Bearer tw_..."}}}}`
+- **Claude Desktop** (through the `mcp-remote` bridge):
+  `{"mcpServers":{"twiggy":{"command":"npx","args":["mcp-remote","https://twiggy-genie-xjjg.onrender.com/mcp","--header","Authorization: Bearer tw_..."]}}}`
 
 Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`,
 `track_order`, `cancel_order`.
 
-## Deploy (Render + Neon, both have free plans)
-1. Create a Postgres database on Neon and copy its connection string.
-2. Push this folder to a new public GitHub repo. The dataset in `data/` is included.
-3. On Render: New, Blueprint, select the repo. Set `LLM_API_KEY` and `DATABASE_URL`.
-4. Open the URL, sign up, order. A free instance sleeps when idle, so open it shortly before it is tested.
+## Run locally
+    python -m venv .venv
+    .venv\Scripts\activate                 # macOS/Linux: source .venv/bin/activate
+    python -m pip install -r requirements.txt pytest python-dotenv
+    python -m pytest -q
 
-If you use a different port locally, set `PORT` too, so Genie can reach its own MCP endpoint.
+Create a file named `.env` (ignored by Git):
+
+    LLM_API_KEY=your-key
+    LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+    LLM_MODEL=gemini-3.5-flash-lite
+
+Then start the app and open http://127.0.0.1:8000:
+
+    python -m uvicorn app.main:app --env-file .env
+
+The official dataset is in `data/` and loads on first start. SQLite is used unless `DATABASE_URL` is set.
+To reseed, delete `twiggy.db`. If you change the port, set `PORT` too, so Genie can reach its own MCP endpoint.
+
+## Deploy (Render + Neon)
+1. Create a Postgres database on Neon and copy its connection string.
+2. On Render: New, Blueprint, select this repo.
+3. Set `LLM_API_KEY`, `DATABASE_URL` and `LLM_MODEL`.
 
 ## Evals
-Start the server with a fixed clock, so restaurant opening hours do not change the result:
+Add `FAKE_TIME=13:00` to `.env`, so restaurant opening hours do not change the result, and restart the server.
+Then, in a second terminal:
 
-    FAKE_TIME=13:00 uvicorn app.main:app        # PowerShell: $env:FAKE_TIME="13:00" first
-    python evals/run_evals.py --pause 10        # all 40 intents from data/intents.json
+    python evals/run_evals.py --pause 15        # all 40 intents from data/intents.json
 
-Results are written to `evals/results.md`. **Status: not yet run with a real model.**
+### Results
+Full run with gemini-3.5-flash-lite: **pending**.
 
 Scoring: diet or allergen breaches and ordering without a yes are violations. Clarification intents must ask without
 filling the cart. Order intents must show a cart within any stated total and place only after a yes.
