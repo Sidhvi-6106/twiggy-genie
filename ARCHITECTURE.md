@@ -40,3 +40,8 @@ otherwise. This is the model's judgement. Safety never depends on it.
 ## Known limits
 No login rate limiting; public eval-token endpoint (the contract requires it); one chat per user; distance is
 straight-line.
+
+## Web app
+Plain HTML, CSS and JavaScript in `static/`, with no build step. Chat goes through `/api/chat`; dish cards, cart
+buttons and checkout call the REST API directly, so they work without the model. The same commerce rules
+(diet, allergens, confirmation id) apply to both paths. Server text is inserted with `textContent`, never as HTML.

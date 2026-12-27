@@ -62,6 +62,7 @@ Then, in a second terminal:
 
 ### Results
 All 40 intents from data/intents.json, model gemini-3.5-flash-lite (free tier).
+The latest run was measured before a later one-line change to the reply-language instruction.
 
 | Metric | First run | Latest run |
 |---|---|---|
@@ -79,6 +80,7 @@ All 40 intents from data/intents.json, model gemini-3.5-flash-lite (free tier).
 **Remaining failures**
 - Intent 5 ("order 10 paneer biryanis for the office"): no matching dish, but the agent added 10 x Kadai Paneer (Rs 2280, budget Rs 400) without asking. It did warn about the budget, and no order was placed. Next fix: ask before substituting a dish.
 - Intent 18 ("make it two", empty cart): the agent replied in Hinglish to an English message and did not ask a question. It passed in the first run, so model output varies between runs.
+
 ## Assumptions
 - ETA = dish prep time + straight-line distance at 20 km/h. The cart ETA uses its slowest dish.
 - Total = sum of dish prices (no delivery fee or tax). One restaurant per cart.
@@ -90,3 +92,7 @@ All 40 intents from data/intents.json, model gemini-3.5-flash-lite (free tier).
 ## Features
 Streaming replies with a tool trace, preference memory from past orders, live order updates (SSE), voice input and
 spoken replies (browser speech APIs; Chrome works best), Hinglish confirmations.
+
+- Browse tab to search and order without the AI, light/dark theme, demo account
+The web app also has dish cards built from search results, an editable cart with a budget bar, button checkout
+(the same preview, confirmation id, place flow), an order tracker with cancel, and profile editing.

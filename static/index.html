@@ -6,25 +6,49 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header><h1>Twiggy <span>Genie</span></h1><div id="who"></div></header>
+<header>
+  <h1>🧞 Twiggy <span>Genie</span></h1>
+  <nav id="tabs" hidden>
+    <button type="button" id="tabChat" class="tab active">💬 Chat</button>
+    <button type="button" id="tabBrowse" class="tab">🍽️ Browse</button>
+  </nav>
+  <div id="who"></div>
+  <div id="actions">
+    <button type="button" id="theme" class="ghost" title="Light or dark">🌓</button>
+    <span id="userActions" hidden>
+      <label class="inline ghost" title="Read replies aloud"><input type="checkbox" id="speak"> 🔊</label>
+      <button type="button" id="editProfile" class="ghost">👤 Profile</button>
+      <button type="button" id="reset" class="ghost">✨ New chat</button>
+      <button type="button" id="logout" class="ghost">Log out</button>
+    </span>
+  </div>
+</header>
 
 <section id="auth">
-  <form id="authForm">
-    <h2>Sign up or log in</h2>
-    <label>Email <input name="email" type="email" required></label>
+  <div class="hero">
+    <div class="food">🍛 🍕 🥗 🍰</div>
+    <h2>Just say what you're <span>craving</span>.</h2>
+    <p>Chat with Genie or browse restaurants yourself. Your diet and allergies are always respected.</p>
+    <ul><li>🛡️ Allergen and diet rules enforced in code</li><li>✅ Nothing is ordered without your yes</li><li>🛵 Live order tracking</li></ul>
+  </div>
+  <form id="authForm" class="card">
+    <div class="switch">
+      <button type="button" id="modeSignup" class="tab active">Sign up</button>
+      <button type="button" id="modeLogin" class="tab">Log in</button>
+    </div>
+    <label>Email <input name="email" type="email" placeholder="you@example.com" required></label>
     <label>Password (8+ characters) <input name="password" type="password" minlength="8" required></label>
-    <fieldset id="profileFields">
-      <legend>Profile (for sign up)</legend>
+    <fieldset id="profileFields" class="grid2">
       <label>Name <input name="name"></label>
-      <label>Address <input name="address"></label>
       <label>City <select name="city"></select></label>
       <label>Diet <select name="diet"><option value="nonveg">Non-veg</option><option value="veg">Veg</option>
         <option value="eggetarian">Eggetarian</option><option value="jain">Jain</option></select></label>
-      <label>Allergens (comma separated) <input name="allergens" placeholder="peanuts, dairy"></label>
-      <label>Default budget (₹) <input name="budget" type="number" value="500" min="0"></label>
+      <label>Budget (₹) <input name="budget" type="number" value="500" min="0"></label>
+      <label class="full">Address <input name="address"></label>
+      <label class="full">Allergens (comma separated) <input name="allergens" placeholder="peanuts, dairy"></label>
     </fieldset>
-    <div class="row"><button name="action" value="signup">Sign up</button>
-      <button name="action" value="login" class="ghost" formnovalidate>Log in</button></div>
+    <button id="authButton" class="wide" name="action" value="signup">Create account</button>
+    <button type="button" id="demo" class="ghost wide">⚡ Try a demo account</button>
     <p id="authError" class="error"></p>
   </form>
 </section>
@@ -32,18 +56,46 @@
 <main id="app" hidden>
   <section id="chat">
     <div id="log" aria-live="polite"></div>
+    <div id="quick" class="chips"></div>
     <form id="chatForm">
       <button type="button" id="mic" class="ghost" title="Speak">🎤</button>
-      <input id="text" placeholder="Something spicy under ₹300 in 30 minutes, no peanuts" autocomplete="off">
-      <button>Send</button>
+      <input id="text" placeholder="Something spicy under ₹300, no peanuts" autocomplete="off">
+      <button id="sendButton">Send</button>
     </form>
   </section>
+  <section id="browse" hidden>
+    <form id="searchForm">
+      <input id="query" placeholder="Search dishes, restaurants or cuisines">
+      <button>Search</button>
+    </form>
+    <div class="chips" id="cuisines"></div>
+    <div class="chips">
+      <label class="inline chip"><input type="checkbox" id="vegOnly"> Veg only</label>
+      <label class="inline chip"><input type="checkbox" id="topRated"> Rating 4+</label>
+      <label class="inline chip"><input type="checkbox" id="under300"> Under ₹300</label>
+    </div>
+    <div id="results"></div>
+  </section>
   <aside>
-    <h2>Your cart</h2><div id="cart">Empty</div>
-    <label class="inline"><input type="checkbox" id="speak"> Read replies aloud</label>
-    <div class="row"><button id="reset" class="ghost">New chat</button><button id="logout" class="ghost">Log out</button></div>
+    <div class="card"><h2>🛒 Your cart</h2><div id="cart"></div></div>
+    <div class="card"><h2>📦 Your orders</h2><div id="orders"></div></div>
   </aside>
 </main>
+
+<dialog id="profileDialog">
+  <form id="profileForm" method="dialog">
+    <h2>Your profile</h2>
+    <label>Name <input name="name"></label>
+    <label>Address <input name="address"></label>
+    <label>City <select name="city"></select></label>
+    <label>Diet <select name="diet"><option value="nonveg">Non-veg</option><option value="veg">Veg</option>
+      <option value="eggetarian">Eggetarian</option><option value="jain">Jain</option></select></label>
+    <label>Allergens (comma separated) <input name="allergens"></label>
+    <label>Default budget (₹) <input name="budget" type="number" min="0"></label>
+    <p id="profileError" class="error"></p>
+    <div class="row"><button value="save">Save</button><button value="close" class="ghost" formnovalidate>Close</button></div>
+  </form>
+</dialog>
 <script src="/static/app.js"></script>
 </body>
 </html>
